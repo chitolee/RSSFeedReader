@@ -1,50 +1,74 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version change: unversioned template -> 1.0.0
+- Modified principles: none (initial governance definition)
+- Added sections: Security and Data Handling; Development Quality Gates
+- Removed sections: none
+- Follow-up TODOs: none
+-->
+
+# RSS Feed Reader Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. MVP Scope Discipline
+The MVP MUST implement only subscription URL entry and in-memory subscription list display.
+Feed fetching, parsing, persistence, removal, background polling, and advanced organization are
+out of scope until a later phase. Every change MUST demonstrate a direct user or project-goals
+benefit and MUST avoid adding speculative production features to the MVP.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Security and Safe Data Handling
+The application MUST treat externally sourced URLs and feed content as untrusted input. URL
+handling, HTTP requests, feed parsing, and rendered content MUST enforce timeouts, validate
+inputs at trust boundaries, prevent SSRF exposure, and avoid unsafe HTML rendering. Secrets MUST
+NOT be committed to source control or embedded in frontend configuration.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Maintainable Separation of Concerns
+The backend SHALL manage subscription and feed operations behind clear API boundaries, while
+the Blazor frontend SHALL manage presentation and user interaction. Shared types and configuration
+SHALL be explicit, modules SHALL have single responsibilities, and dependencies SHALL remain
+replaceable. Architecture MUST remain simple enough for the MVP while supporting future persistence
+and background processing without a rewrite.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Test-Driven Quality
+Feature work MUST begin with or include focused tests that cover the primary user flow and relevant
+failure paths. Unit tests SHALL cover subscription behavior and parsing rules when those features
+exist; integration tests SHALL cover frontend-backend contracts and configured local routes.
+Build and test failures MUST be resolved before completion.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Simplicity and Incremental Delivery
+Implement the smallest complete solution that satisfies the accepted requirement. Prefer established
+framework features and the approved ASP.NET Core and Blazor stack over new infrastructure or
+dependencies. Any complexity beyond the MVP MUST be justified in writing by a measurable requirement,
+a concrete future compatibility need, or a security constraint.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Security and Data Handling
+Network-facing functionality SHALL use explicit timeouts and cancellation. Feed content SHALL be
+rendered as plain text unless a separate, reviewed sanitization requirement is approved. CORS MUST
+allow only the configured frontend origins. Configuration values SHALL come from documented
+settings and SHALL not contain secrets. Errors SHALL be user-safe: no stack traces, credentials,
+internal routes, or sensitive data in client-facing responses.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Development Quality Gates
+Every implementation SHALL produce a clean build and pass the smallest relevant test suite. Changes
+that affect routing, API contracts, CORS, or startup configuration SHALL include a local verification
+step for both backend and frontend. Public behavior SHALL have focused automated coverage, and
+reviewers SHALL verify scope, security, maintainability, and test evidence before approval.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+This constitution supersedes informal project practices for specification, planning, implementation,
+and review. All pull requests and reviews MUST verify compliance with the principles and quality gates.
+An amendment MUST document the changed principle or section, the rationale, the migration impact,
+and the affected version.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+The constitution follows semantic versioning:
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- MAJOR for incompatible principle or governance removals or redefinitions.
+- MINOR for new principles or materially expanded mandatory guidance.
+- PATCH for clarifications, wording improvements, or non-semantic corrections.
+
+Compliance SHALL be reviewed at the start of planning and during final implementation review.
+Unresolved conflicts with this constitution SHALL be documented and approved before implementation
+continues.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-22
