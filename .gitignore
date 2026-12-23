@@ -1,0 +1,12 @@
+bin/
+obj/
+*.user
+*.suo
+packages/
+.vs/
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+dist/

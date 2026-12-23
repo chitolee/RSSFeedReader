@@ -1,0 +1,81 @@
+@page "/"
+@inject RSSFeedReader.UI.Services.SubscriptionApiService Api
+
+<PageTitle>Subscriptions</PageTitle>
+
+<h1>Subscriptions</h1>
+
+<EditForm Model="form" OnValidSubmit="AddSubscriptionAsync">
+    <DataAnnotationsValidator />
+    <div class="mb-3">
+        <label for="subscription-url" class="form-label">Feed URL</label>
+        <InputText id="subscription-url" class="form-control" @bind-Value="form.Url" />
+    </div>
+    <button class="btn btn-primary" type="submit">Add subscription</button>
+</EditForm>
+
+@if (!string.IsNullOrWhiteSpace(message))
+{
+    <p role="alert" class="mt-3">@message</p>
+}
+
+@if (subscriptions.Count == 0)
+{
+    <p>No subscriptions yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var subscription in subscriptions)
+        {
+            <li>@subscription.Url</li>
+        }
+    </ul>
+}
+
+@code {
+    private readonly SubscriptionForm form = new();
+    private readonly List<RSSFeedReader.UI.Services.SubscriptionModel> subscriptions = [];
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadSubscriptionsAsync();
+    }
+
+    private async Task AddSubscriptionAsync()
+    {
+        if (string.IsNullOrWhiteSpace(form.Url))
+        {
+            message = "A URL is required.";
+            return;
+        }
+
+        var result = await Api.AddSubscriptionAsync(form.Url);
+        if (result == RSSFeedReader.UI.Services.SubscriptionOperationResult.Success)
+        {
+            form.Url = string.Empty;
+            message = null;
+            await ReloadSubscriptionsAsync();
+        }
+        else if (result == RSSFeedReader.UI.Services.SubscriptionOperationResult.Duplicate)
+        {
+            message = "This subscription is already in the list.";
+        }
+        else
+        {
+            message = "A valid URL is required.";
+        }
+    }
+
+    private async Task ReloadSubscriptionsAsync()
+    {
+        subscriptions.Clear();
+        subscriptions.AddRange(await Api.GetSubscriptionsAsync());
+    }
+
+    private sealed class SubscriptionForm
+    {
+        public string? Url { get; set; }
+    }
+}
